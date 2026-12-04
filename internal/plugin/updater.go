@@ -59,26 +59,39 @@ func (u *Updater) Update(path, version string) error {
 func updateContent(content, version string) (string, error) {
 	scanner := bufio.NewScanner(strings.NewReader(content))
 	lines := make([]string, 0)
-	inPackage := false
-	updated := false
+	section := ""
+	packageLine, workspaceLine := -1, -1
 
 	for scanner.Scan() {
 		line := scanner.Text()
 		trimmed := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmed, "[") {
-			inPackage = trimmed == "[package]"
+			section = trimmed
 		}
-		if inPackage && !updated && cargoVersionPattern.MatchString(line) {
-			line = cargoVersionPattern.ReplaceAllString(line, `${1}"`+version+`"${2}`)
-			updated = true
+		if cargoVersionPattern.MatchString(line) {
+			switch section {
+			case "[package]":
+				packageLine = len(lines)
+			case "[workspace.package]":
+				workspaceLine = len(lines)
+			}
 		}
 		lines = append(lines, line)
 	}
 	if err := scanner.Err(); err != nil {
 		return "", fmt.Errorf("scan Cargo.toml: %w", err)
 	}
-	if !updated {
+	target := packageLine
+	if target < 0 {
+		target = workspaceLine
+	}
+	if target < 0 {
 		return "", fmt.Errorf("package version not found in Cargo.toml")
 	}
-	return strings.Join(lines, "\n"), nil
+	lines[target] = cargoVersionPattern.ReplaceAllString(lines[target], `${1}"`+version+`"${2}`)
+	result := strings.Join(lines, "\n")
+	if strings.HasSuffix(content, "\n") {
+		result += "\n"
+	}
+	return result, nil
 }

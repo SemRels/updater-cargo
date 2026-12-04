@@ -63,7 +63,7 @@ Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passe
 
 ## Example behavior
 
-The plugin rewrites the crate version in the selected manifest file to the next release version. In dry-run mode it reports the change without writing the file.
+The plugin rewrites the crate version in the selected manifest file. If there is no literal `[package]` version, it updates `[workspace.package]` in that file instead. Select the workspace root manifest when members inherit their version. In dry-run mode it reports the change without writing the file.
 
 ## License
 
