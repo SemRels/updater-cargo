@@ -90,3 +90,15 @@ func TestUpdaterMissingVersion(t *testing.T) {
 		t.Fatalf("expected version error, got %v", err)
 	}
 }
+
+func TestWorkspacePackageVersion(t *testing.T) {
+	input := "[workspace]\nmembers = [\"a\"]\n[workspace.package]\nversion = \"1.0.0\"\n[workspace.dependencies]\ndep = { version = \"1.0.0\" }\n"
+	got, err := updateContent(input, "2.0.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(input, "version = \"1.0.0\"\n[workspace.dependencies]", "version = \"2.0.0\"\n[workspace.dependencies]", 1)
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
