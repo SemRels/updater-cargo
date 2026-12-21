@@ -18,6 +18,14 @@ as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
 
 ## Installation
 
+```sh
+semrel plugin install @semrel/updater-cargo
+```
+
+This installs the binary from the registry and records its checksums in
+`.semrel.lock`. See the [plugin documentation] for configuration, prerequisites,
+and dry-run behavior.
+
 ### Binary
 
 ```bash
@@ -82,3 +90,5 @@ In dry-run mode it reports the change without writing the file.
 ## License
 
 Apache-2.0
+
+[plugin documentation]: https://www.semrel.io/plugins/updaters/updater-cargo/
